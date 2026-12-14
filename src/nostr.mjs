@@ -1,43 +1,31 @@
 // NIP-01 event signing + relay client. Zero deps (node:crypto + global WebSocket).
-import { createHash, createPrivateKey, createPublicKey, sign, verify, generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
+import { schnorrPubkey, schnorrSign, schnorrVerify } from './schnorr.mjs';
 import { readFileSync, writeFileSync, mkdirSync, chmodSync, existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { npubFromHex, nsecFromHex, hexFromNpub } from './bech32.mjs';
 
-// Ed25519 DER wrappers (PKCS#8 private, SPKI public) — raw 32-byte keys <-> crypto KeyObjects.
-const PKCS8_PREFIX = Buffer.from('302e020100300506032b657004220420', 'hex');
-const SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
-
-export function privateKeyObject(hexSeed) {
-  return createPrivateKey({
-    key: Buffer.concat([PKCS8_PREFIX, Buffer.from(hexSeed, 'hex')]),
-    format: 'der',
-    type: 'pkcs8',
-  });
-}
-
-export function publicKeyObject(hexPub) {
-  return createPublicKey({
-    key: Buffer.concat([SPKI_PREFIX, Buffer.from(hexPub, 'hex')]),
-    format: 'der',
-    type: 'spki',
-  });
-}
-
+// secp256k1 keypair (Nostr / BIP-340). Raw 32-byte scalar + x-only public key.
 export function generateKeypair() {
-  const { privateKey, publicKey } = generateKeyPairSync('ed25519');
-  const seed = privateKey.export({ format: 'der', type: 'pkcs8' }).subarray(-32).toString('hex');
-  const pub = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');
-  return { seed, pub };
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'secp256k1' });
+  const dJwk = privateKey.export({ format: 'jwk' });
+  const xJwk = publicKey.export({ format: 'jwk' });
+  const seed = Buffer.from(dJwk.d, 'base64url');
+  const pub = Buffer.from(xJwk.x, 'base64url');
+  if (seed.length !== 32 || pub.length !== 32) throw new Error('key export length mismatch');
+  return { seed: seed.toString('hex'), pub: pub.toString('hex') };
 }
 
 export function sha256Hex(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
 
+// NIP-01 canonical serialization: [0, pubkey, created_at, kind, tags, content].
+// The leading 0 is a version marker REQUIRED by the spec — omitting it produces a
+// different event id than every conforming relay computes.
 export function serializeEvent(ev) {
-  return JSON.stringify([ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]);
+  return JSON.stringify([0, ev.pubkey, ev.created_at, ev.kind, ev.tags, ev.content]);
 }
 
 export function eventId(ev) {
@@ -45,22 +33,22 @@ export function eventId(ev) {
 }
 
 export function signEvent(ev, hexSeed) {
-  const pub = createPublicKey(privateKeyObject(hexSeed)).export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');
+  const pub = schnorrPubkey(hexSeed);
   const full = { ...ev, pubkey: ev.pubkey || pub };
   const id = eventId(full);
-  const sig = sign(null, Buffer.from(id, 'hex'), privateKeyObject(hexSeed)).toString('hex');
+  const sig = schnorrSign(Buffer.from(id, 'hex'), hexSeed, randomBytes(32));
   return { ...full, id, sig };
 }
 
 export function verifyEvent(ev) {
   if (!ev.id || !ev.sig || !ev.pubkey) return false;
   try {
-    // NIP-01: id must match the serialization of the event itself, and sig must verify over it.
+    // NIP-01: id must match the serialization of the event itself, and sig must be valid BIP-340 over it.
     if (eventId(ev) !== ev.id) return false;
-    return verify(null, Buffer.from(ev.id, 'hex'), publicKeyObject(ev.pubkey), Buffer.from(ev.sig, 'hex'));
+    return schnorrVerify(Buffer.from(ev.id, 'hex'), ev.pubkey, ev.sig);
   } catch {
     return false;
-  }
+ }
 }
 
 // --- keys ---
@@ -89,7 +77,8 @@ export const DEFAULT_RELAYS = [
   'wss://relay.snort.social',
 ];
 
-export async function publishToRelay(url, ev, { timeoutMs = 15000 } = {}) {
+// Single publish attempt. Resolves { ok, detail, url }.
+function publishOnce(url, ev, timeoutMs) {
   return new Promise((resolve) => {
     let ws;
     const done = (ok, detail) => { try { ws.close(); } catch {} resolve({ ok, detail, url }); };
@@ -108,6 +97,19 @@ export async function publishToRelay(url, ev, { timeoutMs = 15000 } = {}) {
     ws.onerror = (e) => { clearTimeout(timer); done(false, e.message || 'ws error'); };
     ws.onclose = () => clearTimeout(timer);
   });
+}
+
+// Connection-level failures are worth retrying; a relay's own verdict is final.
+const TRANSIENT = /ws error|timeout|socket|ECON|websocket|network|failed|reset/i;
+
+export async function publishToRelay(url, ev, { timeoutMs = 15000, attempts = 2 } = {}) {
+  let last = { ok: false, detail: 'not attempted', url };
+  for (let i = 0; i < attempts; i++) {
+    last = await publishOnce(url, ev, timeoutMs);
+    if (last.ok || !TRANSIENT.test(last.detail || '')) return last;
+    await new Promise((r) => setTimeout(r, 400)); // brief backoff before retry
+  }
+  return last;
 }
 
 export async function queryRelay(url, filters, { timeoutMs = 20000 } = {}) {

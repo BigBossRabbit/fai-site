@@ -33,7 +33,8 @@ export async function seed({ manifestPath, relays = DEFAULT_RELAYS, probe = fals
         results.push({ id: ev.id, kind: ev.kind, url, ok: r.ok, detail: r.detail });
       }
       if (anyOk) published++;
-      console.log(`${anyOk ? 'OK ' : 'ERR'} kind:${ev.kind} ${info.repo} ${ev.id.slice(0, 12)}`);
+      const failDetail = results.filter((r) => r.id === ev.id && !r.ok).map((r) => r.detail).filter(Boolean).join(' · ');
+      console.log(`${anyOk ? 'OK ' : 'ERR'} kind:${ev.kind} ${info.repo} ${ev.id.slice(0, 12)}${anyOk ? '' : '  [' + failDetail.slice(0, 90) + ']'}`);
     }
     if (probe && probes < probeLimit && info.webseeds && info.webseeds.length) {
       probes++;
