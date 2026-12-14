@@ -124,6 +124,7 @@ const commands = {
       publish: flag('publish'),
       relays: arg('relays', null)?.split(',').filter(Boolean) || null,
       limit: arg('limit', null) ? Number(arg('limit')) : null,
+      padConvention: arg('pad-convention', 'indexed'),
     });
   },
 
@@ -188,7 +189,8 @@ const commands = {
   import        import kind:2003 ecosystem listings     (--catalog path | --relays, --limit)
   seed          publish signed listings to relays       (--relays a,b,c, --probe, --snapshot path)
   pull          fetch a model via webseeds + sha256     (--repo owner/name, --out dir, --max-files N)
-  cross-seed    torrent local HF/Ollama/LM Studio cache (--min-size, --publish, --limit)
+  cross-seed    torrent local HF/Ollama/LM Studio cache as PACKING_SPEC v1 hybrids
+                (--min-size, --publish, --limit, --pad-convention indexed|bare)
   relay         run a minimal NIP-01 relay              (--port, --data)
   web           serve the site locally                  (--port)
   snapshot      static catalog HTML (JS-off fallback)   (--out)

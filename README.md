@@ -19,7 +19,7 @@ npm run index         # index top HF models -> manifest JSONL   (--limit N, --so
 npm run import        # import kind:2003 ecosystem listings     (--catalog path | --relays)
 npm run seed          # publish signed listings to relays       (--relays a,b,c --probe --snapshot path)
 npm run pull -- --repo owner/name   # fetch via webseeds, verify sha256 per file
-npm run cross-seed    # torrent local HF/Ollama/LM Studio cache (--publish --limit N)
+npm run cross-seed    # torrent local cache as PACKING_SPEC v1 hybrids (--pad-convention indexed|bare --publish --limit N)
 npm run relay         # run your own minimal NIP-01 relay       (--port --data)
 npm run web           # serve the site locally                  (--port)
 npm run snapshot      # static catalog HTML                     (--out)
@@ -61,12 +61,22 @@ docker compose -f deploy/docker-compose.yml up -d
 - `fai pull` verifies sha256 per file; a mismatch is reported, never written.
 - The relay verifies every signature and enforces addressable-replaceable semantics (30000–39999).
 
-## Interop note (BEP-47 / BEP-52)
+## Interop: PirateFace Canonical Packing Standard v1
 
-Seeding into a third party's exact swarm requires byte-identical canonical packing. FAI computes
-v1 infohash + v2 btmh for single files; repo-level multi-file packing matching another packer's
-btmh is the next integration step. Until then `fai import` references existing swarms directly
-(their btmh) — true interop for pulling.
+FAI's packer (`src/torrent.mjs`) implements the [PirateFace Canonical Packing
+Standard v1](https://github.com/pirateface/pirateface_cli/blob/main/docs/PACKING_SPEC.md)
+(BEP-47 padding + BEP-52 v2 hashes), so the same folder packs to the **same
+infohash in every tool** — FAI swarms merge with PirateFace/NostrFace/OpenFace
+swarms instead of splitting.
+
+- Always multi-file **hybrid** (v1 + v2), even for one file: `files` + `file tree`, never root `length`; `meta version: 2`; exactly six `info` keys.
+- File order: paths sorted by raw UTF-8 bytes, one component at a time. Piece size from total size alone (256 KiB–256 MiB). BEP-47 zero padding to piece edges. Per-file SHA-256 merkle roots from 16 KiB blocks.
+- `info.name` = repo basename (never `author--model`). Infohashes computed over `bencode(info)` alone: SHA-1 (btih) + SHA-256 (btmh).
+- **Pad convention:** `indexed` (`.pad/<n>-<pad>`, the reference builder `seed/hybrid.py` default — FAI's default) or `bare` (`.pad/<pad>`, libtorrent-style — reproduces existing live torrents, e.g. DeepNarra/Paham). Match the convention of the torrent you're merging into.
+
+**Conformance, proven:**
+- Offline golden vector: byte-identical info blob (442 B), SHA-1 `d43217e5…909`, SHA-256 `d32a8c1e…98` — enforced by `test/torrent.test.mjs`.
+- Live vector: DeepNarra/Paham @ `3e22aa07` reproduces published btih `c7675652…9a9` **and** btmh `b6f5d19e…af` with bare pads (verified 2026-12-14; `test/live-vector.test.mjs`, run with `FAI_LIVE_TESTS=1`).
 
 ## Deploy (GitHub Pages)
 
