@@ -1,0 +1,11 @@
+services:
+  relay:
+    build: .
+    ports:
+      - "7777:7777"
+    volumes:
+      - fai-data:/data
+    restart: unless-stopped
+
+volumes:
+  fai-data:

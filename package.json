@@ -1,0 +1,23 @@
+{
+  "name": "fai",
+  "version": "0.2.0",
+  "description": "FAI — Sovereign Model Archive. Nostr-indexed, torrent-distributed open-weight model archive. Zero dependencies.",
+  "type": "module",
+  "bin": { "fai": "./bin/fai.mjs" },
+  "scripts": {
+    "init": "node src/cli.mjs init",
+    "index": "node src/cli.mjs index",
+    "seed": "node src/cli.mjs seed",
+    "import": "node src/cli.mjs import",
+    "pull": "node src/cli.mjs pull",
+    "cross-seed": "node src/cli.mjs cross-seed",
+    "relay": "node src/cli.mjs relay",
+    "web": "node src/cli.mjs web",
+    "snapshot": "node src/cli.mjs snapshot",
+    "verify": "node src/cli.mjs verify",
+    "swarm": "node src/cli.mjs swarm",
+    "test": "node --test test/"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

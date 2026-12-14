@@ -1,0 +1,16 @@
+[Unit]
+Description=fai relay — Sovereign Model Archive NIP-01 relay
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fai
+ExecStart=/usr/bin/node /opt/fai/src/cli.mjs relay --port=7777 --data=/var/lib/fai/relay.jsonl
+Restart=on-failure
+RestartSec=5
+Environment=FAI_DIR=/var/lib/fai
+ReadWritePaths=/var/lib/fai
+
+[Install]
+WantedBy=multi-user.target
