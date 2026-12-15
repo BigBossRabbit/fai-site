@@ -65,9 +65,11 @@ export function packGroup(group, { padConvention = 'indexed' } = {}) {
   const name = group.repo.split('/').pop();
   const files = group.files.map((f) => ({ parts: f.rel.split('/'), path: f.path }));
   const packed = packFiles(files, { name, padConvention });
-  const urlList = group.source === 'huggingface'
-    ? group.files.map((f) => `https://huggingface.co/${group.repo}/resolve/${group.revision}/${encodeURI(f.rel)}`)
-    : [];
+  // BEP-19: url-list entries are BASE urls — for multi-file torrents the client
+  // appends `<info.name>/<rel>`, which 404s on HF (repos are flat). Per-file
+  // resolve URLs live in the 30401 listing's `webseeds` instead; keep the
+  // torrent's url-list empty so clients don't hammer dead URLs.
+  const urlList = group.source === 'huggingface' ? [] : [];
   const torrent = buildTorrent(packed, { urlList });
   const magnet = magnetUri({ infohash: packed.btih, btmh: packed.btmh, name });
   return { packed, torrent, magnet, name, urlList };
@@ -125,7 +127,10 @@ export async function runCrossSeed(opts = {}) {
     const { buildListing30401, buildListing2003 } = await import('./build.mjs');
     const keys = loadOrCreateKeys();
     for (const info of listings) {
-      for (const ev of [buildListing30401(info, keys), buildListing2003(info, keys)]) {
+      for (const ev of [
+        buildListing30401(info, keys, { magnet: info.magnet, btih: info.btih, btmh: info.btmh, webseeds: info.webseeds }),
+        buildListing2003(info, keys, { magnet: info.magnet, btih: info.btih, btmh: info.btmh }),
+      ]) {
         for (const r of relays) {
           try { await publishToRelay(r, ev); console.log(`OK kind:${ev.kind} -> ${r}`); } catch (err) { console.log(`FAIL kind:${ev.kind} -> ${r}: ${err.message}`); }
         }
