@@ -43,17 +43,18 @@ export function buildListing30401(info, keys, { magnet = null, btih = null, btmh
 // per-file: [file, path, size, git_blob], [sha256, path, sha256]
 export function buildListing2003(info, keys, { magnet = null, btih = null, btmh = null } = {}) {
   const total = info.files.reduce((a, f) => a + (f.size || 0), 0);
+  const S = (v) => (v == null ? '' : String(v));
   const tags = [
-    ['title', info.repo.split('/').pop()],
-    ['t', info.repo],
-    ['d', info.repo],
-    ['x', info.commit],
-    ...(btmh ? [['i', btmh]] : []),
+    ['title', S(info.repo.split('/').pop())],
+    ['t', S(info.repo)],
+    ['d', S(info.repo)],
+    ['x', S(info.commit)],
+    ...(btmh ? [['i', S(btmh)]] : []),
     ['type', 'model'],
-    ['revision', info.commit],
+    ['revision', S(info.commit)],
     ['upstream', `https://huggingface.co/${info.repo}`],
-    ...info.files.map((f) => ['file', f.path, String(f.size || 0), f.git_blob || '']),
-    ...info.files.filter((f) => f.sha256).map((f) => ['sha256', f.path, f.sha256]),
+    ...info.files.map((f) => ['file', S(f.path), String(f.size || 0), S(f.git_blob)]),
+    ...info.files.filter((f) => f.sha256).map((f) => ['sha256', S(f.path), S(f.sha256)]),
     ['size', String(total)],
   ];
   return signEvent({
