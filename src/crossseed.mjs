@@ -83,7 +83,13 @@ export async function runCrossSeed(opts = {}) {
   const outDir = opts.outDir ?? join(faiDir(), 'torrents');
   const padConvention = opts.padConvention ?? 'indexed';
 
-  const entries = scanCaches().filter((e) => e.size >= minSize);
+  const raw = [...scanCaches()];
+  for (const d of opts.dirs ?? []) {
+    for (const f of walkFiles(d.dir)) {
+      raw.push({ repo: d.repo, revision: d.revision, source: d.hf ? 'local-dir-hf' : 'local-dir', rel: f.path.slice(d.dir.length + 1), path: f.path, size: f.size });
+    }
+  }
+  const entries = raw.filter((e) => e.size >= minSize);
   const groups = new Map();
   for (const e of entries) {
     const key = `${e.repo}@${e.revision}`;
@@ -91,6 +97,7 @@ export async function runCrossSeed(opts = {}) {
     groups.get(key).files.push(e);
   }
   let list = [...groups.values()];
+  if (opts.only) list = list.filter((g) => g.repo.toLowerCase().includes(opts.only.toLowerCase()));
   if (limit > 0) list = list.slice(0, limit);
   if (!list.length) { console.log('no cache entries above minSize — nothing to cross-seed'); return []; }
 
@@ -114,7 +121,11 @@ export async function runCrossSeed(opts = {}) {
         repo: g.repo, commit: g.revision, name: g.repo.split('/').pop(), description: '', license: null,
         files: g.files.map((f) => ({ path: f.rel, size: f.size, sha256: null })),
         revision: g.revision, hf_url: `https://huggingface.co/${g.repo}`, publisher: null,
-        size_bytes: packed.total, webseeds: urlList, magnet, btih: packed.btih, btmh: packed.btmh,
+        size_bytes: packed.total,
+        webseeds: (g.source === 'huggingface' || g.source === 'local-dir-hf')
+          ? g.files.map((f) => `https://huggingface.co/${g.repo}/resolve/${g.revision}/${f.rel}`)
+          : [],
+        magnet, btih: packed.btih, btmh: packed.btmh,
         indexed_at: new Date().toISOString(),
       });
     }

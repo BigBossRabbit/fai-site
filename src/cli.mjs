@@ -121,9 +121,16 @@ const commands = {
   },
 
   async 'cross-seed'() {
+    const dirs = process.argv.filter((a) => a.startsWith('--dir=')).map((a) => {
+      const [dir, repo, revision, hf] = a.slice(6).split('::');
+      if (!dir || !repo) { console.error('--dir=<path>::<repo>::<revision>[::hf]'); process.exit(2); }
+      return { dir, repo, revision: revision || 'local', hf: hf === 'hf' };
+    });
     await runCrossSeed({
       minSize: Number(arg('min-size', 1048576)),
       publish: flag('publish'),
+      dirs,
+      only: arg('only'),
       relays: arg('relays', null)?.split(',').filter(Boolean) || null,
       limit: arg('limit', null) ? Number(arg('limit')) : null,
       padConvention: arg('pad-convention', 'indexed'),
