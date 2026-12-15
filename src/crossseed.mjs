@@ -1,7 +1,7 @@
 // Cross-seed: scan local caches (HF / Ollama / LM Studio) and seed them as
 // canonical PACKING_SPEC v1 hybrid torrents — the same folder packs to the
 // same infohash in every tool, so FAI swarms interop with PirateFace/NostrFace.
-import { readdirSync, statSync, writeFileSync, appendFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readdirSync, statSync, writeFileSync, appendFileSync, existsSync, mkdirSync, openSync, closeSync, truncateSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { homedir } from 'node:os';
 import { packFiles, buildTorrent, magnetUri } from './torrent.mjs';
@@ -108,6 +108,27 @@ export async function runCrossSeed(opts = {}) {
     const { packed, torrent, magnet, urlList } = packGroup(g, { padConvention });
     const torrentPath = join(outDir, `${packed.btih}.torrent`);
     writeFileSync(torrentPath, torrent);
+    // Materialize declared pad files (BEP-47 'p' attr). Clients like aria2 do
+    // not create them, and piece checks fail in pad regions without them.
+    try {
+      const f0 = g.files[0];
+      const srcDir = f0.path.slice(0, f0.path.length - f0.rel.length - 1);
+      if (g.files.every((f) => f.path.startsWith(srcDir + '/'))) {
+        const padDir = join(srcDir, '.pad');
+        let pads = 0;
+        for (const pf of packed.info.files || []) {
+          if (pf.attr === 'p') {
+            const rel = pf.path.join('/');
+            mkdirSync(padDir, { recursive: true });
+            const fh = openSync(join(padDir, rel), 'w');
+            closeSync(fh);
+            truncateSync(join(padDir, rel), pf.length);
+            pads++;
+          }
+        }
+        if (pads) console.log(`pads: materialized ${pads} pad file(s) -> ${padDir}`);
+      }
+    } catch (e) { console.log(`pads: skipped (${e.message})`); }
     seeded.push({
       repo: g.repo, revision: g.revision, source: g.source,
       btih: packed.btih, btmh: packed.btmh, magnet, torrentPath,
