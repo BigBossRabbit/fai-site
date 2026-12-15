@@ -227,6 +227,14 @@
     border: 1px solid var(--hairline); border-radius: var(--radius); padding: 3px 9px; color: var(--dim);
   }
   .badge.magnet { color: var(--ember); border-color: rgba(232,134,45,0.45); }
+  a.badge { cursor: pointer; text-decoration: none; transition: border-color .15s, color .15s, background .15s; }
+  a.badge:hover { color: var(--text); border-color: var(--dim); }
+  a.badge.magnet:hover { color: var(--ember); border-color: var(--ember); background: rgba(232,134,45,0.08); }
+  .copy-magnet { font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase;
+    background: transparent; border: 1px solid var(--hairline); border-radius: var(--radius); padding: 3px 9px;
+    color: var(--dim); cursor: pointer; transition: color .15s, border-color .15s; }
+  .copy-magnet:hover { color: var(--text); border-color: var(--dim); }
+  .copy-magnet.done { color: #3fb950; border-color: rgba(63,185,80,0.5); }
   .card .links { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
   .card .links a { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; color: var(--ember); text-decoration: none; word-break: break-all; }
   .card .links a:hover { text-decoration: underline; }
@@ -929,20 +937,54 @@
         card.appendChild(d);
       }
 
+      var mag = p.magnet || (p.btmh ? 'magnet:?xt=urn:btmh:' + String(p.btmh).split(':').pop() : null) || (p.btih ? 'magnet:?xt=urn:btih:' + p.btih : null);
+
       var meta = document.createElement('div');
       meta.className = 'meta';
       meta.appendChild(badge(p.license || 'unknown'));
       meta.appendChild(badge(fmtBytes(p.size_bytes)));
-      meta.appendChild(badge(p.magnet ? 'magnet' : 'needs seeders', p.magnet ? 'magnet' : ''));
+      if (mag) {
+        var ma = document.createElement('a');
+        ma.className = 'badge magnet';
+        ma.href = mag;
+        ma.title = 'Open in your torrent client';
+        ma.textContent = 'magnet';
+        meta.appendChild(ma);
+      } else {
+        var sb = document.createElement('a');
+        sb.className = 'badge';
+        sb.href = p.hf_url || (p.repo ? 'https://huggingface.co/' + p.repo : 'https://huggingface.co');
+        sb.target = '_blank';
+        sb.rel = 'noopener noreferrer';
+        sb.title = 'No swarm yet — get the weights from Hugging Face';
+        sb.textContent = 'needs seeders';
+        meta.appendChild(sb);
+      }
       card.appendChild(meta);
 
       var links = document.createElement('div');
       links.className = 'links';
-      if (p.magnet) {
+      if (mag) {
         var a = document.createElement('a');
-        a.href = p.magnet;
+        a.href = mag;
         a.textContent = '🧲 magnet';
         links.appendChild(a);
+        var cp = document.createElement('button');
+        cp.className = 'copy-magnet';
+        cp.type = 'button';
+        cp.textContent = 'copy';
+        cp.title = 'Copy the magnet URI';
+        cp.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          function done() {
+            cp.textContent = 'copied ✓';
+            cp.classList.add('done');
+            setTimeout(function () { cp.textContent = 'copy'; cp.classList.remove('done'); }, 1600);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(mag).then(done, done);
+          else done();
+        });
+        links.appendChild(cp);
       }
       if (p.hf_url) {
         var hf = document.createElement('a');
