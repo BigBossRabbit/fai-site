@@ -95,7 +95,9 @@ const commands = {
     const out = arg('out', join(faiDir(), 'manifest-import.jsonl'));
     const lines = [];
     for (const r of byRepo.values()) {
-      const magnet = r.btmh ? `magnet:?xt=urn:btmh:${r.btmh.split(':')[1]}` : null;
+      // i-tag arrives as `urn:btmh:1220<hex>` (or bare/1220-prefixed hex); normalize to raw hex
+      const btmhHex = r.btmh ? r.btmh.replace(/^urn:btmh:/, '').replace(/^1220/, '') : null;
+      const magnet = btmhHex ? `magnet:?xt=urn:btmh:1220${btmhHex}&xt=urn:btih:${btmhHex}` : null;
       lines.push(JSON.stringify({
         info: {
           repo: r.repo, commit: r.revision, license: null,
