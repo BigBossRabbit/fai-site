@@ -10,6 +10,7 @@ import { seed, loadManifest } from './seed.mjs';
 import { pull, resolve } from './pull.mjs';
 import { runCrossSeed } from './crossseed.mjs';
 import { startRelay } from './relay.mjs';
+import { publishNsite } from './nsite.mjs';
 
 const arg = (name, def = null) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -118,6 +119,20 @@ const commands = {
     const repo = arg('repo') || arg('d');
     if (!repo) { console.error('usage: fai pull --repo <owner/name>'); process.exit(2); }
     await pull(repo, { outDir: arg('out', null), manifestPath, maxFiles: arg('max-files', null) ? Number(arg('max-files')) : null });
+  },
+
+  async nsite() {
+    const dir = arg('dir', process.cwd());
+    const servers = (arg('servers', 'https://blossom.primal.net,https://cdn.nostrcheck.me,https://blossom.band')).split(',').map(s => s.trim()).filter(Boolean);
+    const relays = (arg('relays', 'wss://nos.lol,wss://relay.snort.social,wss://relay.damus.io')).split(',').map(s => s.trim()).filter(Boolean);
+    console.log(`nsite: publishing ${dir}`);
+    const { npub, files } = await publishNsite({
+      dir, servers, relays,
+      meta: { title: arg('title'), description: arg('description'), source: arg('source') },
+    });
+    console.log(`npub: ${npub}`);
+    console.log(`files: ${files.length}`);
+    console.log(`gateway: https://${npub}.nsite.link/  (also <npub-hex> variants; see nsite.link)`);
   },
 
   async 'cross-seed'() {
