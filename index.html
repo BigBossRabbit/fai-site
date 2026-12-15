@@ -3,54 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FAI — Sovereign Model Archive</title>
-<meta name="description" content="FAI: a censorship-resistant, Nostr-native archive and index of open-source AI models. Signed catalog events on public relays, magnet-linked weights, Bitcoin donations.">
-<meta property="og:title" content="FAI — Sovereign Model Archive">
-<meta property="og:description" content="The catalog is signed Nostr events. The weights live in magnet-linked swarms. No single point of control.">
+<title>FAI — The Archive With No Owner</title>
+<meta name="description" content="FAI: a sovereign archive of open AI models. The catalog is Schnorr-signed Nostr events on public relays; the weights live in magnet-linked BitTorrent swarms. Seize this site and nothing is lost.">
+<meta property="og:title" content="FAI — The Archive With No Owner">
+<meta property="og:description" content="Signed catalog events on public relays. Magnet-linked weights in swarms. No server to seize.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fai.okinent.org">
-<meta name="theme-color" content="#0a0c08">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c08'/%3E%3Cpath d='M24 14V48' stroke='%23c9a84c' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M24 14H44' stroke='%23c9a84c' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M24 31H38' stroke='%23c9a84c' stroke-width='6' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='48' r='5' fill='%23e8e4d8'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0E0C0A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3.5 57 17.25v29.5L32 60.5 7 46.75v-29.5Z' fill='%23e8862d'/%3E%3Cpath d='M23 15h19v6.4H29.6v8.9H40v6.4H29.6V50H23Z' fill='%230E0C0A'/%3E%3Ccircle cx='46.5' cy='34' r='2.6' fill='%230E0C0A'/%3E%3Ccircle cx='52.5' cy='39.5' r='1.9' fill='%230E0C0A' opacity='.75'/%3E%3Ccircle cx='45.5' cy='42.5' r='1.4' fill='%230E0C0A' opacity='.5'/%3E%3C/svg%3E">
 <style>
   /* ==========================================================================
-     FAI — leaf site.
-     Scroll language: LEAF ("A Story You Scroll"). Estate tokens, FAI
-     palette: canvas #0a0c08, ink #e8e4d8, gold #c9a84c. Georgia serif =
-     declarations; system sans = reading; mono = data and labels.
+     FAI — sovereign model archive. Estate tokens (hub law): warm near-black
+     canvas, surface ladder, ONE chromatic accent (ember #e8862d), gold as
+     surface tone only. Display/mono: self-hosted Space Grotesk + JetBrains
+     Mono. No external requests except the relays themselves.
      ========================================================================== */
+  @font-face {
+    font-family: 'Space Grotesk';
+    src: url('fonts/space-grotesk-var.woff2') format('woff2');
+    font-weight: 300 700; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    src: url('fonts/jetbrains-mono-var.woff2') format('woff2');
+    font-weight: 400 800; font-style: normal; font-display: swap;
+  }
   :root {
-    --base:        #0a0c08;
-    --surface:     #10130c;
-    --surface-lift:#151910;
-    --hairline:    #23281a;
-    --text:        #e8e4d8;
-    --text-dim:    #9a967f;
-    --gold:        #c9a84c;
-    --gold-deep:   #7d682e;
-    --hair:        rgba(232,228,216,0.07);
+    --base:        #0E0C0A;
+    --surface:     #16130F;
+    --lift:        #1A1611;
+    --hairline:    #2A241C;
+    --ember:       #e8862d;
+    --ember-hi:    #f2a25a;
+    --gold:        #d4af37;
+    --ink:         #e9e4d6;
+    --dim:         #a09a88;
+    --faint:       #6e6a5c;
+    --ok:          #3fb950;
     --radius:      2px;
     --measure:     46rem;
     --ease:        cubic-bezier(.19,.86,.36,1);
-    --display:     Georgia, "Times New Roman", serif;
-    --sans:        -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --mono:        ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --display:     'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --sans:        'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --mono:        'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
   body {
-    background: var(--base); color: var(--text);
+    background: var(--base); color: var(--ink);
     font-family: var(--sans); font-size: 16px; line-height: 1.68;
     overflow-x: hidden; -webkit-font-smoothing: antialiased;
   }
-  body::before {
-    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+
+  /* --- accent grid + hero glow (the tech canvas) --- */
+  #grid-overlay {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
     background:
-      radial-gradient(120% 70% at 50% -12%, rgba(201,168,76,0.05), transparent 58%),
-      radial-gradient(90% 60% at 100% 105%, rgba(201,168,76,0.03), transparent 62%);
+      radial-gradient(72% 46% at 50% -8%, rgba(232,134,45,0.085), transparent 70%),
+      linear-gradient(to right, rgba(232,134,45,0.028) 1px, transparent 1px),
+      linear-gradient(rgba(232,134,45,0.028) 1px, transparent 1px);
+    background-size: 100% 100%, 56px 56px, 56px 56px;
   }
+
   .wrap { position: relative; z-index: 2; max-width: var(--measure); margin: 0 auto; padding: 0 24px; }
-  .wide { position: relative; z-index: 2; max-width: 62rem; margin: 0 auto; padding: 0 24px; }
+  .wide { position: relative; z-index: 2; max-width: 64rem; margin: 0 auto; padding: 0 24px; }
 
   /* --- progress rail --- */
   #rail { position: fixed; left: 0; top: 0; bottom: 0; width: 2px; background: var(--hairline); z-index: 70; }
@@ -58,21 +75,24 @@
   .rail-mark {
     position: fixed; left: 15px; top: 50%; transform: translateY(-50%); z-index: 70;
     font-family: var(--mono); font-size: .56rem; letter-spacing: .22em; text-transform: uppercase;
-    color: var(--text-dim); writing-mode: vertical-rl;
+    color: var(--faint); writing-mode: vertical-rl;
   }
 
+  /* --- masthead --- */
   header.mast {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 60; height: 56px;
+    position: sticky; top: 0; left: 0; right: 0; z-index: 60; height: 57px;
     display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
-    font-family: var(--mono); font-size: .6rem; letter-spacing: .2em; text-transform: uppercase;
-    background: linear-gradient(to bottom, rgba(10,12,8,.95) 45%, rgba(10,12,8,0));
-    transition: opacity .45s var(--ease);
+    font-family: var(--mono); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase;
+    background: rgba(14,12,10,0.88);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--hairline);
   }
-  header.mast .mark { color: var(--text); text-decoration: none; letter-spacing: .26em; display: flex; align-items: center; gap: 10px; }
-  header.mast .mark svg { width: 22px; height: 22px; border-radius: 5px; }
-  header.mast nav { display: flex; gap: 18px; align-items: center; }
-  header.mast nav a { color: var(--text-dim); text-decoration: none; transition: color .25s var(--ease); }
-  header.mast nav a:hover { color: var(--gold); }
+  header.mast .mark { color: var(--ink); text-decoration: none; display: flex; align-items: center; gap: 11px; }
+  header.mast .mark svg { width: 26px; height: 26px; display: block; }
+  header.mast .wordmark { font-family: var(--display); font-weight: 700; font-size: .95rem; letter-spacing: .22em; }
+  header.mast nav { display: flex; gap: 20px; align-items: center; }
+  header.mast nav a { color: var(--dim); text-decoration: none; transition: color .25s var(--ease); }
+  header.mast nav a:hover { color: var(--ember); }
   @media (max-width: 560px) { header.mast nav a.opt { display: none; } }
 
   /* --- reveal --- */
@@ -85,117 +105,206 @@
   .stagger.in > *:nth-child(3) { transition-delay: .20s; }
 
   /* --- hero --- */
-  .hero { min-height: 100svh; display: flex; align-items: center; text-align: center; padding: 96px 0 72px; }
-  .hero-inner { will-change: transform, opacity; }
-  .hero-mark { width: 84px; height: 84px; border-radius: 18px; margin-bottom: 28px; }
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: center; text-align: center; padding: 110px 0 84px; overflow: hidden; }
+  #swarm-canvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .hero-inner { position: relative; z-index: 2; will-change: transform, opacity; }
+  .hero-mark {
+    width: 92px; height: 92px; margin: 0 auto 30px; display: block;
+    filter: drop-shadow(0 0 26px rgba(232,134,45,0.30));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-mark { animation: bob 6s ease-in-out infinite; }
+    @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  }
   .kicker {
     font-family: var(--mono); font-size: .58rem; letter-spacing: .3em; text-transform: uppercase;
-    color: var(--gold); display: inline-flex; align-items: center; gap: 12px; margin-bottom: 26px;
+    color: var(--ember); display: inline-flex; align-items: center; gap: 12px; margin-bottom: 26px;
   }
-  .kicker::before, .kicker::after { content: ""; width: 26px; height: 1px; background: var(--gold-deep); }
+  .kicker::before, .kicker::after { content: ""; width: 26px; height: 1px; background: var(--hairline); }
   h1 {
-    font-family: var(--display); font-weight: 400;
-    font-size: clamp(2.9rem, 12vw, 5.6rem); line-height: 1; letter-spacing: -.02em; margin-bottom: 26px;
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(2.7rem, 9vw, 5.4rem); line-height: 1.02; letter-spacing: -0.03em; margin-bottom: 26px;
   }
-  h1 em { font-style: italic; color: var(--gold); }
-  .hero .lede { font-size: clamp(1rem, 3.6vw, 1.14rem); color: var(--text); max-width: 34rem; margin: 0 auto; }
+  h1 .hl { color: var(--ember); }
+  .hero .lede { font-size: clamp(1rem, 3.6vw, 1.14rem); color: var(--ink); max-width: 35rem; margin: 0 auto; }
   .hero .lede b { font-weight: 600; color: #fff; }
-  .cue {
-    margin-top: clamp(44px, 9vh, 78px); display: inline-flex; align-items: center; gap: 12px;
-    font-family: var(--mono); font-size: .56rem; letter-spacing: .26em; text-transform: uppercase; color: var(--text-dim);
+
+  /* live strip */
+  .live-strip {
+    margin: clamp(38px, 7vh, 64px) auto 0; display: flex; justify-content: center; align-items: stretch;
+    gap: 0; flex-wrap: wrap; max-width: 40rem;
   }
-  .cue i { display: block; width: 38px; height: 1px; background: var(--gold-deep); animation: cue 2.8s var(--ease) infinite; }
+  .stat {
+    flex: 1 1 8rem; min-width: 8rem; padding: 14px 18px;
+    border-left: 1px solid var(--hairline);
+  }
+  .stat:first-child { border-left: none; }
+  .stat .v {
+    display: block; font-family: var(--mono); font-weight: 600; font-size: 1.42rem;
+    color: var(--ember); font-variant-numeric: tabular-nums; letter-spacing: -.01em;
+    transition: text-shadow .4s var(--ease);
+  }
+  .stat .v.tick { text-shadow: 0 0 14px rgba(232,134,45,0.55); }
+  .stat .l {
+    display: block; font-family: var(--mono); font-size: .54rem; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--faint); margin-top: 5px;
+  }
+  .live-dot {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
+    font-family: var(--mono); font-size: .56rem; letter-spacing: .26em; text-transform: uppercase; color: var(--dim);
+  }
+  .live-dot i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+    box-shadow: 0 0 12px rgba(63,185,80,0.6); flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .live-dot i { animation: pulse 2.2s var(--ease) infinite; }
+    @keyframes pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+  }
+  .cue {
+    margin-top: clamp(40px, 8vh, 70px); display: inline-flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: .56rem; letter-spacing: .26em; text-transform: uppercase; color: var(--faint);
+  }
+  .cue i { display: block; width: 38px; height: 1px; background: var(--hairline); animation: cue 2.8s var(--ease) infinite; }
   @keyframes cue { 0%,100% { transform: scaleX(.3); opacity: .45; } 50% { transform: scaleX(1); opacity: 1; } }
 
   /* --- sections --- */
   section { padding: clamp(68px, 12vh, 118px) 0; position: relative; }
   section + section { border-top: 1px solid var(--hairline); }
-  .sec-head { text-align: center; margin-bottom: 34px; }
+  .sec-head { text-align: center; margin-bottom: 36px; }
   .num {
     display: block; font-family: var(--mono); font-size: .56rem; letter-spacing: .28em;
     text-transform: uppercase; color: var(--gold); margin-bottom: 14px;
   }
   h2 {
-    font-family: var(--display); font-weight: 400;
-    font-size: clamp(1.85rem, 6vw, 2.8rem); line-height: 1.08; letter-spacing: -.02em;
+    font-family: var(--display); font-weight: 700;
+    font-size: clamp(1.85rem, 6vw, 2.8rem); line-height: 1.08; letter-spacing: -0.025em;
   }
-  h2 em { font-style: italic; color: var(--gold); }
-  h3 { font-family: var(--sans); font-weight: 600; font-size: 1rem; letter-spacing: -.01em; margin-bottom: 7px; color: #fff; }
-  p { color: var(--text-dim); }
+  h2 .hl { color: var(--ember); }
+  h3 { font-family: var(--display); font-weight: 600; font-size: 1.02rem; letter-spacing: -.01em; margin-bottom: 7px; color: #fff; }
+  p { color: var(--dim); }
   p + p { margin-top: 14px; }
   .read { max-width: 40rem; margin: 0 auto; }
-  .accent { color: var(--gold); }
-  .fine { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; color: var(--text-dim); }
-  em { font-style: italic; color: var(--text); }
+  .accent { color: var(--ember); }
+  .fine { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; color: var(--faint); }
 
   /* --- principles --- */
   .principles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
   .principle {
     background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
-    padding: 20px 18px;
+    padding: 22px 20px; min-width: 0;
+    transition: border-color .3s var(--ease), background .3s var(--ease);
   }
-  .principle .pnum { font-family: var(--mono); font-size: .56rem; letter-spacing: .24em; color: var(--gold); display: block; margin-bottom: 10px; }
+  .principle:hover { border-color: var(--ember); background: var(--lift); }
+  .principle .pnum { font-family: var(--mono); font-size: .56rem; letter-spacing: .24em; color: var(--ember); display: block; margin-bottom: 10px; }
   .principle p { font-size: .86rem; margin-top: 6px; }
-  @media (max-width: 760px) { .principles { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) { .principles { grid-template-columns: 1fr; } }
 
   /* --- catalog --- */
   .catalog-bar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 22px; }
   .catalog-bar input {
-    flex: 1; min-width: 200px; background: var(--surface); color: var(--text);
-    border: 1px solid var(--hairline); border-radius: var(--radius); padding: 10px 14px;
+    flex: 1; min-width: 200px; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: var(--radius); padding: 11px 14px;
     font-family: var(--sans); font-size: .9rem;
   }
-  .catalog-bar input:focus { outline: none; border-color: var(--gold-deep); }
-  #relay-status { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
-  #relay-status.up { color: var(--gold); }
-  #catalog-count { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
+  .catalog-bar input:focus { outline: none; border-color: var(--ember); box-shadow: 0 0 0 1px rgba(232,134,45,0.35); }
+  #relay-status { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
+  #relay-status.up { color: var(--ember); }
+  #catalog-count { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); white-space: nowrap; }
   .catalog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-  @media (max-width: 760px) { .catalog-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) { .catalog-grid { grid-template-columns: 1fr; } }
   .card {
     background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
-    padding: 20px 18px; transition: border-color .3s var(--ease), transform .3s var(--ease);
+    padding: 22px 20px; position: relative; min-width: 0;
+    transition: border-color .3s var(--ease), transform .3s var(--ease), background .3s var(--ease);
   }
-  .card:hover { border-color: var(--gold-deep); transform: translateY(-2px); }
-  .card h3 { font-family: var(--display); font-weight: 400; font-size: 1.15rem; letter-spacing: -.01em; word-break: break-word; }
+  .card:hover { border-color: var(--ember); background: var(--lift); transform: translateY(-2px); }
+  .card h3 { font-family: var(--display); font-weight: 600; font-size: 1.12rem; letter-spacing: -.01em; word-break: break-word; overflow-wrap: anywhere; }
   .card .desc { font-size: .84rem; margin: 8px 0 12px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
   .badge {
     font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase;
-    border: 1px solid var(--hairline); border-radius: 999px; padding: 3px 9px; color: var(--text-dim);
+    border: 1px solid var(--hairline); border-radius: var(--radius); padding: 3px 9px; color: var(--dim);
   }
-  .badge.magnet { color: var(--gold); border-color: var(--gold-deep); }
-  .badge.need { color: #b06a4a; border-color: #5a3a2a; }
+  .badge.magnet { color: var(--ember); border-color: rgba(232,134,45,0.45); }
   .card .links { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
-  .card .links a { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; color: var(--gold); text-decoration: none; word-break: break-all; }
+  .card .links a { font-family: var(--mono); font-size: .66rem; letter-spacing: .08em; color: var(--ember); text-decoration: none; word-break: break-all; }
   .card .links a:hover { text-decoration: underline; }
   .card .fine { border-top: 1px solid var(--hairline); padding-top: 10px; margin-top: 4px; }
   .catalog-empty { grid-column: 1 / -1; text-align: center; padding: 40px 0; }
 
+  /* --- swarm feed (spotlight) --- */
+  .feed-shell {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
+    max-width: 46rem; margin: 0 auto; overflow: hidden;
+  }
+  .feed-head {
+    display: flex; align-items: center; gap: 10px; padding: 13px 18px;
+    border-bottom: 1px solid var(--hairline);
+    font-family: var(--mono); font-size: .6rem; letter-spacing: .22em; text-transform: uppercase; color: var(--dim);
+  }
+  .feed-head .live-dot { margin: 0; }
+  .feed-head .count { margin-left: auto; color: var(--faint); letter-spacing: .1em; }
+  #feed { font-family: var(--mono); font-size: .72rem; }
+  .feed-row {
+    display: grid; grid-template-columns: 4.6rem 4.6rem 1fr auto; gap: 12px; align-items: baseline;
+    padding: 10px 18px; border-bottom: 1px solid var(--hairline); color: var(--dim);
+  }
+  .feed-row:last-child { border-bottom: none; }
+  .feed-row .t { color: var(--faint); letter-spacing: .04em; }
+  .feed-row .k { color: var(--gold); letter-spacing: .06em; }
+  .feed-row .r { color: var(--ink); word-break: break-all; }
+  .feed-row .s { color: var(--faint); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .feed-row.fresh { animation: slidein .5s var(--ease); }
+    @keyframes slidein { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  }
+  .feed-row.fresh { box-shadow: inset 2px 0 0 var(--ember); background: rgba(232,134,45,0.04); }
+  .feed-empty { padding: 34px 18px; text-align: center; color: var(--faint); font-family: var(--mono); font-size: .72rem; }
+
+  /* --- difference table --- */
+  .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.diff { width: 100%; border-collapse: collapse; max-width: 46rem; margin: 30px auto 0; }
+  table.diff th, table.diff td {
+    text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--hairline);
+    font-size: .84rem;
+  }
+  table.diff th {
+    font-family: var(--mono); font-size: .58rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--faint); font-weight: 600;
+  }
+  table.diff td { color: var(--dim); }
+  table.diff td:first-child { color: var(--faint); font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; }
+  table.diff td.fai { color: var(--ember); font-weight: 600; }
+  table.diff tr:last-child td { border-bottom: none; }
+
   /* --- donate --- */
-  .donate-row { display: flex; gap: 26px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 26px; }
-  .qr-box { background: #fff; border-radius: 6px; padding: 10px; }
+  .donate-row { display: flex; gap: 30px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 28px; }
+  .qr-box { background: #fff; border-radius: var(--radius); padding: 12px; box-shadow: 0 0 30px rgba(232,134,45,0.10); }
   .qr-box svg { display: block; width: 160px; height: 160px; }
   .donate-info { max-width: 24rem; }
-  .addr-label { font-family: var(--mono); font-size: .58rem; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
-  #btc-address { display: block; word-break: break-all; font-family: var(--mono); font-size: .8rem; color: var(--text); margin-bottom: 12px; }
-  .donate-actions { display: flex; gap: 16px; align-items: center; }
-  .donate-actions a, .donate-actions button {
+  .addr-label { font-family: var(--mono); font-size: .58rem; letter-spacing: .24em; text-transform: uppercase; color: var(--ember); margin-bottom: 8px; }
+  #btc-address { display: block; word-break: break-all; font-family: var(--mono); font-size: .8rem; color: var(--ink); margin-bottom: 12px; }
+  .donate-actions { display: flex; gap: 14px; align-items: center; }
+  .btn {
     font-family: var(--mono); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--gold); background: none; border: 1px solid var(--gold-deep); border-radius: var(--radius);
-    padding: 8px 14px; text-decoration: none; cursor: pointer;
+    color: var(--ember); background: none; border: 1px solid rgba(232,134,45,0.45); border-radius: var(--radius);
+    padding: 9px 16px; text-decoration: none; cursor: pointer; display: inline-block;
+    transition: background .25s var(--ease), box-shadow .25s var(--ease);
   }
-  .donate-actions a:hover, .donate-actions button:hover { background: rgba(201,168,76,0.08); }
+  .btn:hover { background: rgba(232,134,45,0.10); box-shadow: 0 0 16px rgba(232,134,45,0.18); }
 
   /* --- run your own --- */
   pre.code {
     background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius);
-    padding: 18px 20px; overflow-x: auto; font-family: var(--mono); font-size: .74rem; line-height: 1.8;
-    color: var(--text); margin-top: 22px;
+    padding: 20px 22px; overflow-x: auto; font-family: var(--mono); font-size: .74rem; line-height: 1.85;
+    color: var(--ink); margin-top: 24px; text-align: left;
   }
-  pre.code .c { color: var(--text-dim); }
+  pre.code .c { color: var(--faint); }
+  pre.code .p { color: var(--ember); }
 
   footer {
-    border-top: 1px solid var(--hairline); padding: 40px 24px 60px; text-align: center;
+    border-top: 1px solid var(--hairline); padding: 44px 24px 64px; text-align: center;
     position: relative; z-index: 2;
   }
   footer p { max-width: 40rem; margin: 0 auto 10px; font-size: .82rem; }
@@ -205,81 +314,103 @@
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
     display: flex; align-items: center; justify-content: center; gap: 18px;
     height: 34px; padding: 0 14px;
-    background: rgba(10,12,8,0.92); backdrop-filter: blur(8px);
+    background: rgba(14,12,10,0.92); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     border-top: 1px solid var(--hairline);
     font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
   }
-  #okinNet a, #okinNet span { color: var(--text-dim); text-decoration: none; }
-  #okinNet a:hover { color: var(--gold); }
-  #okinNet .here { color: var(--text); }
+  #okinNet a, #okinNet span { color: var(--dim); text-decoration: none; }
+  #okinNet a:hover { color: var(--ember); }
+  #okinNet .here { color: var(--ink); }
   #okinNet .sep { color: var(--hairline); }
   body { padding-bottom: 34px; }
   @media (max-width: 420px) { #okinNet { gap: 12px; letter-spacing: 0.1em; } }
+
+  /* --- konami egg --- */
+  #konami {
+    position: fixed; inset: 0; z-index: 200; display: none;
+    align-items: center; justify-content: center; text-align: center; padding: 24px;
+    background: rgba(14,12,10,0.96); cursor: pointer;
+  }
+  #konami.on { display: flex; }
+  #konami .egg-h {
+    font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 6vw, 3rem);
+    letter-spacing: -0.02em; color: var(--ink); max-width: 30rem; line-height: 1.15;
+  }
+  #konami .egg-h .hl { color: var(--ember); }
+  #konami .fine { margin-top: 22px; }
 </style>
 </head>
 <body>
 
+<div id="grid-overlay" aria-hidden="true"></div>
 <div id="rail" aria-hidden="true"><span></span></div>
 <div class="rail-mark" aria-hidden="true">FAI</div>
 
 <header class="mast">
   <a class="mark" href="#top">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a0c08"/><path d="M24 14V48" stroke="#c9a84c" stroke-width="6" stroke-linecap="round"/><path d="M24 14H44" stroke="#c9a84c" stroke-width="6" stroke-linecap="round"/><path d="M24 31H38" stroke="#c9a84c" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="48" r="5" fill="#e8e4d8"/></svg>
-    FAI
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3.5 57 17.25v29.5L32 60.5 7 46.75v-29.5Z" fill="#e8862d"/><path d="M23 15h19v6.4H29.6v8.9H40v6.4H29.6V50H23Z" fill="#0E0C0A"/><circle cx="46.5" cy="34" r="2.6" fill="#0E0C0A"/><circle cx="52.5" cy="39.5" r="1.9" fill="#0E0C0A" opacity=".75"/><circle cx="45.5" cy="42.5" r="1.4" fill="#0E0C0A" opacity=".5"/></svg>
+    <span class="wordmark">FAI</span>
   </a>
   <nav>
     <a href="#catalog">Catalog</a>
-    <a href="#donate" class="opt">Donate</a>
+    <a href="#swarm" class="opt">Swarm</a>
     <a href="#run" class="opt">Run your own</a>
   </nav>
 </header>
 
 <!-- ================= HERO ================= -->
 <div class="hero" id="top">
+  <canvas id="swarm-canvas" aria-hidden="true"></canvas>
   <div class="wrap hero-inner">
-    <svg class="hero-mark reveal" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a0c08"/><path d="M24 14V48" stroke="#c9a84c" stroke-width="6" stroke-linecap="round"/><path d="M24 14H44" stroke="#c9a84c" stroke-width="6" stroke-linecap="round"/><path d="M24 31H38" stroke="#c9a84c" stroke-width="6" stroke-linecap="round"/><circle cx="24" cy="48" r="5" fill="#e8e4d8"/></svg>
+    <svg class="hero-mark reveal" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 3.5 57 17.25v29.5L32 60.5 7 46.75v-29.5Z" fill="#e8862d"/><path d="M23 15h19v6.4H29.6v8.9H40v6.4H29.6V50H23Z" fill="#0E0C0A"/><circle cx="46.5" cy="34" r="2.6" fill="#0E0C0A"/><circle cx="52.5" cy="39.5" r="1.9" fill="#0E0C0A" opacity=".75"/><circle cx="45.5" cy="42.5" r="1.4" fill="#0E0C0A" opacity=".5"/></svg>
     <div><span class="kicker reveal d1">Sovereign model archive</span></div>
-    <h1 class="reveal d2">FAI</h1>
+    <h1 class="reveal d2">The archive with<br><span class="hl">no owner</span>.</h1>
     <p class="lede reveal d3">
-      A <b>censorship-resistant index of open-source AI models</b>. The catalog is a set of
-      <b>signed Nostr events</b> replicated across public relays. The model weights live in
-      <b>magnet-linked BitTorrent swarms</b> — never on our infrastructure. If this page disappears,
-      the index and the files survive.
+      An index of open AI models living as <b>Schnorr-signed Nostr events</b> on public relays,
+      with the weights distributed across <b>magnet-linked BitTorrent swarms</b>.
+      Seize this site and nothing is lost — the catalog and the files survive without it.
     </p>
+    <div class="live-strip reveal d3" id="live-strip">
+      <div class="stat"><span class="v" id="stat-archives">—</span><span class="l">archives</span></div>
+      <div class="stat"><span class="v" id="stat-bytes">—</span><span class="l">weights indexed</span></div>
+      <div class="stat"><span class="v" id="stat-relays">—</span><span class="l">relays live</span></div>
+      <div class="stat"><span class="v" id="stat-events">—</span><span class="l">events seen</span></div>
+    </div>
+    <div class="live-dot reveal d3"><i></i><span id="live-label">connecting to relays</span></div>
     <div class="cue reveal d3"><i></i>scroll</div>
   </div>
 </div>
 
-<!-- ================= 01 — WHY ================= -->
+<!-- ================= 01 — ARCHITECTURE ================= -->
 <section>
   <div class="wrap">
     <div class="sec-head reveal">
       <span class="num">01 — The architecture</span>
-      <h2>An archive with <em>no reference</em></h2>
+      <h2>No server <span class="hl">to seize</span></h2>
     </div>
     <div class="read reveal d1">
       <p>
-        OpenFace and PirateFace run a central website, database, and tracker. Seize the box and the
-        catalog goes with it. Here the catalog <em>is</em> the network: publishers sign listings with
-        Ed25519 keys, any relay stores them, relays reject bad signatures, and any client can point at
-        any relay. There is no single point of control — and no single point of failure.
+        Every other model archive runs a central website, database, and tracker. Seize the box and
+        the catalog goes with it. Here the catalog <em>is</em> the network: publishers sign listings
+        with <span class="accent">BIP-340 Schnorr keys</span>, any relay stores them, relays reject
+        bad signatures, and any client can point at any relay.
       </p>
       <p>
-        Nostr is the <span class="accent">trustless discovery layer</span>. BitTorrent (optionally with
-        HTTP WebSeeds) is the <span class="accent">distribution layer</span>. That split is the whole
-        point: Nostr never hosts multi-GB weights, and we don't want it to.
+        Nostr is the <span class="accent">trustless discovery layer</span>. BitTorrent is the
+        <span class="accent">distribution layer</span>. That split is the whole point — Nostr never
+        hosts multi-GB weights, and it never should.
       </p>
     </div>
     <div class="principles stagger">
       <div class="principle">
         <span class="pnum">I</span>
         <h3>Signed, tamper-evident</h3>
-        <p>Every listing is an Ed25519-signed event. Relays verify signatures on ingest; a listing cannot be silently altered.</p>
+        <p>Every listing is a Schnorr-signed event. Relays verify signatures on ingest; a listing cannot be silently altered.</p>
       </div>
       <div class="principle">
         <span class="pnum">II</span>
         <h3>No central file host</h3>
-        <p>Bytes live in magnet-linked swarms kept alive by seeders. Checksums (SHA-256) in the catalog verify every download.</p>
+        <p>Bytes live in magnet-linked swarms kept alive by seeders. SHA-256 checksums in the catalog verify every download.</p>
       </div>
       <div class="principle">
         <span class="pnum">III</span>
@@ -295,7 +426,7 @@
   <div class="wide">
     <div class="sec-head reveal">
       <span class="num">02 — The catalog</span>
-      <h2>Live from <em>public relays</em></h2>
+      <h2>Live from <span class="hl">public relays</span></h2>
     </div>
     <div class="catalog-bar reveal d1">
       <input id="leaf-search" type="search" placeholder="Search models, tags, licenses…" />
@@ -304,67 +435,116 @@
     </div>
     <div id="catalog-grid" class="catalog-grid" aria-live="polite"></div>
     <p class="fine reveal d2" style="margin-top: 18px; text-align: center;">
-      Listings are signed Nostr events (kind 30401). Relays enforce signatures; clients aggregate per model.
+      Listings are signed Nostr events (kind 30401). This page is a mirror — the catalog lives on the relays.
     </p>
   </div>
 </section>
 
-<!-- ================= 03 — DONATE ================= -->
+<!-- ================= 03 — SWARM FEED ================= -->
+<section id="swarm">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">03 — The swarm</span>
+      <h2>The catalog, <span class="hl">streaming</span></h2>
+    </div>
+    <div class="read reveal d1" style="text-align: center; margin-bottom: 30px;">
+      <p>Every row below is a live event pulled from public relays as you opened this page. No cache, no backend — the swarm is the source.</p>
+    </div>
+    <div class="feed-shell reveal d2">
+      <div class="feed-head">
+        <span class="live-dot"><i></i>live</span>
+        <span>relay event stream</span>
+        <span class="count" id="feed-count"></span>
+      </div>
+      <div id="feed"><p class="feed-empty">waiting for the first event…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 — THE DIFFERENCE ================= -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="num">04 — The difference</span>
+      <h2>Why it <span class="hl">can't disappear</span></h2>
+    </div>
+    <div class="table-scroll reveal d1">
+    <table class="diff">
+      <thead>
+        <tr><th></th><th>Central hub</th><th>Single mirror</th><th>FAI</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Index owner</td><td>A company</td><td>One server</td><td class="fai">Nostr relays</td></tr>
+        <tr><td>The website</td><td>Required</td><td>Required</td><td class="fai">Optional mirror</td></tr>
+        <tr><td>Verification</td><td>Trust the host</td><td>A manifest</td><td class="fai">Schnorr + SHA-256</td></tr>
+        <tr><td>Accounts</td><td>Required</td><td>Optional</td><td class="fai">None</td></tr>
+        <tr><td>To kill it</td><td>Seize a domain</td><td>Seize a server</td><td class="fai">Seize every relay and every seeder</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 05 — DONATE ================= -->
 <section id="donate">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="num">03 — Keep it alive</span>
-      <h2>Infrastructure runs on <em>Bitcoin</em></h2>
+      <span class="num">05 — Keep it alive</span>
+      <h2>Infrastructure runs on <span class="hl">Bitcoin</span></h2>
     </div>
     <div class="read reveal d1" style="text-align: center;">
       <p>FAI stores no model weights. Relays, mirrors, and seeders cost money and bandwidth — donations keep them running.</p>
     </div>
     <div class="donate-row reveal d2">
-      <span class="qr-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h6m1 0h2m1 0h1m3 0h1m2 0h7M1 2.5h1m5 0h1m5 0h4m1 0h1m3 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h4m2 0h3m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h5m1 0h3m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m3 0h2m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m2 0h1m1 0h1m1 0h3m2 0h3m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h4m3 0h1m2 0h1m2 0h2m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h2m1 0h3m2 0h1m5 0h5M2 10.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h3m3 0h2M5 11.5h5m2 0h2m2 0h1m2 0h1m1 0h2m3 0h1m1 0h5M1 12.5h2m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m6 0h1m2 0h3m1 0h3M1 13.5h3m1 0h4m1 0h2m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m1 0h3m2 0h1M1 14.5h1m1 0h1m1 0h1m5 0h1m1 0h6m2 0h2m1 0h4m3 0h1m1 0h1M1 15.5h2m4 0h1m2 0h1m1 0h1m1 0h1m5 0h1m2 0h1m3 0h2m3 0h1M1 16.5h2m1 0h2m2 0h4m3 0h1m1 0h1m1 0h4m1 0h1m2 0h1m2 0h2m1 0h1M3 17.5h2m1 0h3m1 0h2m3 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h3M1 18.5h1m1 0h2m1 0h1m2 0h7m1 0h4m1 0h3m2 0h1m2 0h4M3 19.5h5m4 0h3m1 0h3m2 0h3m2 0h1m4 0h2M1 20.5h2m2 0h2m1 0h5m1 0h6m2 0h1m2 0h1m2 0h5M2 21.5h1m1 0h1m2 0h1m2 0h3m2 0h3m2 0h1m2 0h1m1 0h2m2 0h1m2 0h1M1 22.5h1m2 0h1m1 0h1m2 0h2m2 0h1m1 0h2m2 0h1m4 0h1m1 0h2m5 0h1M1 23.5h1m1 0h2m2 0h7m2 0h2m4 0h1m5 0h1m3 0h1M1 24.5h1m3 0h2m2 0h2m1 0h1m2 0h2m2 0h4m4 0h3m1 0h1m1 0h1M1 25.5h1m1 0h2m2 0h1m4 0h3m1 0h6m1 0h1m1 0h6M9 26.5h2m3 0h2m4 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1M1 27.5h7m2 0h1m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1M1 28.5h1m5 0h1m1 0h2m2 0h3m4 0h1m1 0h1m2 0h1m3 0h5M1 29.5h1m1 0h3m1 0h1m1 0h1m1 0h2m6 0h2m2 0h1m1 0h5M1 30.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h3m2 0h2m2 0h1m1 0h1m1 0h6M1 31.5h1m1 0h3m1 0h1m1 0h2m4 0h1m5 0h3m1 0h1m1 0h1m2 0h2M1 32.5h1m5 0h1m3 0h1m2 0h2m1 0h1m2 0h1m1 0h3m1 0h1m2 0h1m1 0h1M1 33.5h7m1 0h1m3 0h3m1 0h2m4 0h1m1 0h1m3 0h2m1 0h1"/></svg></span>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h35v35H0z"/><path stroke="#000000" d="M1 1.5h7m2 0h6m1 0h2m1 0h1m3 0h1m2 0h7M1 2.5h1m5 0h1m5 0h4m1 0h1m3 0h1m4 0h1m5 0h1M1 3.5h1m1 0h3m1 0h1m1 0h2m1 0h3m1 0h4m2 0h3m2 0h1m1 0h3m1 0h1M1 4.5h1m1 0h3m1 0h1m1 0h5m1 0h3m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1M1 5.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m3 0h2m2 0h1m1 0h3m1 0h1M1 6.5h1m5 0h1m1 0h1m2 0h1m1 0h1m1 0h3m2 0h3m1 0h1m1 0h1m5 0h1M1 7.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M9 8.5h4m3 0h1m2 0h1m2 0h2m1 0h1M1 9.5h1m1 0h5m3 0h1m1 0h2m1 0h3m2 0h1m5 0h5M2 10.5h1m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h3m1 0h3m3 0h2M5 11.5h5m2 0h2m2 0h1m2 0h1m1 0h2m3 0h1m1 0h5M1 12.5h2m3 0h1m1 0h1m1 0h1m1 0h1m2 0h1m6 0h1m2 0h3m1 0h3M1 13.5h3m1 0h4m1 0h2m1 0h1m2 0h1m2 0h2m2 0h1m2 0h1m1 0h3m2 0h1M1 14.5h1m1 0h1m1 0h1m5 0h1m1 0h6m2 0h2m1 0h4m3 0h1m1 0h1M1 15.5h2m4 0h1m2 0h1m1 0h1m1 0h1m5 0h1m2 0h1m3 0h2m3 0h1M1 16.5h2m1 0h2m2 0h4m3 0h1m1 0h1m1 0h4m1 0h1m2 0h1m2 0h2m1 0h1M3 17.5h2m1 0h3m1 0h2m3 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h3M1 18.5h1m1 0h2m1 0h1m2 0h7m1 0h4m1 0h3m2 0h1m2 0h4M3 19.5h5m4 0h3m1 0h3m2 0h3m2 0h1m4 0h2M1 20.5h2m2 0h2m1 0h5m1 0h6m2 0h1m2 0h1m2 0h5M2 21.5h1m1 0h1m2 0h1m2 0h3m2 0h3m2 0h1m2 0h1m1 0h2m2 0h1m2 0h1M1 22.5h1m2 0h1m1 0h1m2 0h2m2 0h1m1 0h2m2 0h1m4 0h1m1 0h2m5 0h1M1 23.5h1m1 0h2m2 0h7m2 0h2m4 0h1m5 0h1m3 0h1M1 24.5h1m3 0h2m2 0h2m1 0h1m2 0h2m2 0h4m4 0h3m1 0h1m1 0h1M1 25.5h1m1 0h2m2 0h1m4 0h3m1 0h6m1 0h1m1 0h6M9 26.5h2m3 0h2m4 0h1m1 0h1m1 0h2m3 0h1m1 0h1m1 0h1M1 27.5h7m2 0h1m3 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h1M1 28.5h1m5 0h1m1 0h2m2 0h3m4 0h1m1 0h1m2 0h1m3 0h5M1 29.5h1m1 0h3m1 0h1m1 0h1m1 0h2m6 0h2m2 0h1m1 0h5M1 30.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h3m2 0h2m2 0h1m1 0h1m1 0h6M1 31.5h1m1 0h3m1 0h1m1 0h2m4 0h1m5 0h3m1 0h1m1 0h1m2 0h2M1 32.5h1m5 0h1m3 0h1m2 0h2m1 0h1m2 0h1m1 0h3m1 0h1m2 0h1m1 0h1M1 33.5h7m1 0h1m3 0h3m1 0h2m4 0h1m1 0h1m3 0h2m1 0h1"/></svg>
       <div class="donate-info">
         <p class="addr-label">Bitcoin (BTC)</p>
         <code id="btc-address">bc1qwm6xmk9906ld5z5rtr3exrz58tgtt5g0ypdfcn</code>
         <div class="donate-actions">
-          <button id="copy-address" type="button">Copy address</button>
-          <a id="btc-link" href="bitcoin:bc1qwm6xmk9906ld5z5rtr3exrz58tgtt5g0ypdfcn">Open in wallet</a>
+          <button id="copy-address" class="btn" type="button">Copy address</button>
+          <a id="btc-link" class="btn" href="bitcoin:bc1qwm6xmk9906ld5z5rtr3exrz58tgtt5g0ypdfcn">Open in wallet</a>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ================= 04 — RUN YOUR OWN ================= -->
+<!-- ================= 06 — RUN YOUR OWN ================= -->
 <section id="run">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="num">04 — Run your own</span>
-      <h2>The archive is <em>yours</em> to run</h2>
+      <span class="num">06 — Run your own</span>
+      <h2>The archive is <span class="hl">yours</span> to run</h2>
     </div>
-    <div class="read reveal d1">
+    <div class="read reveal d1" style="text-align: center;">
       <p>
-        Publish listings, run a relay, mirror the site. The CLI signs everything locally; relays only
-        enforce signatures. Seed the catalog to any public relay and it is immediately discoverable.
+        Publish listings, run a relay, mirror this site. The CLI signs everything locally with your own
+        key — relays only enforce signatures. Zero-dependency Node ESM, nothing to install beyond Node.
       </p>
     </div>
-    <pre class="code reveal d2"><span class="c"># publish the seed catalog to a public relay</span>
-npm run seed -- --relay wss://relay.damus.io
+    <pre class="code reveal d2"><span class="c"># pack a repo folder into an interop torrent</span>
+<span class="c"># (identical folder → identical infohash as NostrFace / PirateFace swarms)</span>
+<span class="p">npm run</span> cross-seed -- --repo org/model
 
-<span class="c"># list one model, download it with SHA-256 verification</span>
-fai pull --model qwen-qwen4-35b-a3b
+<span class="c"># publish your catalog to public relays (signs locally, BIP-340)</span>
+<span class="p">npm run</span> seed -- --manifest manifest.jsonl --relays wss://nos.lol,wss://relay.snort.social
 
-<span class="c"># run your own relay + web mirror (systemd / docker in deploy/)</span>
-npm run relay   <span class="c"># NIP-01 relay, verifies signatures, persists JSONL</span>
-npm run web     <span class="c"># static catalog UI</span></pre>
+<span class="c"># pull a model with SHA-256 verification from the swarm</span>
+<span class="p">npm run</span> pull -- --repo org/model
+
+<span class="c"># run your own relay + web mirror</span>
+<span class="p">npm run</span> relay   <span class="c"># NIP-01 relay, verifies signatures, persists JSONL</span>
+<span class="p">npm run</span> web     <span class="c"># static catalog UI — this page, served by you</span></pre>
   </div>
 </section>
 
 <footer>
   <p>
-    The catalog is a set of Ed25519-signed Nostr events. Any relay stores them, relays reject bad
+    The catalog is a set of Schnorr-signed Nostr events. Any relay stores them, relays reject bad
     signatures, and clients can be pointed at any relay — so the index has no single point of control.
-    Model files are distributed as checksum-verified magnet links (BitTorrent), not by this site.
+    Model files are distributed as checksum-verified magnet links, not by this site.
   </p>
-  <p class="fine">Platform: FAI · leaf of the okinent.org estate · donations: Bitcoin</p>
+  <p class="fine">FAI · leaf of the OKIN estate · donations: Bitcoin</p>
 </footer>
 
 <div id="okinNet" role="navigation" aria-label="OKIN network">
@@ -373,6 +553,13 @@ npm run web     <span class="c"># static catalog UI</span></pre>
   <a href="https://gto.okinent.org">GTO Labs</a>
   <span class="sep">/</span>
   <span class="here">FAI</span>
+</div>
+
+<div id="konami" aria-hidden="true">
+  <div>
+    <p class="egg-h">You, are the Greatest <span class="hl">Swarm</span> You will ever Seed.</p>
+    <p class="fine">konami · click or esc to dismiss</p>
+  </div>
 </div>
 
 <script>
@@ -407,9 +594,8 @@ npm run web     <span class="c"># static catalog UI</span></pre>
   }
   setTimeout(function () { pending.forEach(function (el) { if (!el.classList.contains('in')) show(el); }); }, 1500);
 
-  /* rail + masthead + hero parallax — computed directly, no rAF gate */
+  /* rail + hero parallax — computed directly, no rAF gate */
   var bar = document.querySelector('#rail span');
-  var mast = document.querySelector('header.mast');
   var heroInner = document.querySelector('.hero-inner');
 
   function frame() {
@@ -418,7 +604,6 @@ npm run web     <span class="c"># static catalog UI</span></pre>
     var vh = window.innerHeight || 800;
     var max = (doc.scrollHeight - vh) || 1;
     if (bar) bar.style.height = Math.min(100, Math.max(0, (y / max) * 100)).toFixed(2) + '%';
-    if (mast) mast.style.opacity = y > vh * 0.6 ? '0' : '1';
     if (heroInner && !reduce && y < vh * 1.2) {
       heroInner.style.transform = 'translateY(' + (y * 0.13).toFixed(1) + 'px)';
       heroInner.style.opacity = String(Math.max(0, 1 - y / (vh * 0.85)));
@@ -452,20 +637,121 @@ npm run web     <span class="c"># static catalog UI</span></pre>
 })();
 
 /* ==========================================================================
-   FAI catalog client — minimal NIP-01 over WebSocket, no dependencies.
-   Queries public relays, aggregates signed model listings (kind 30401),
-   renders with textContent/DOM only so untrusted content cannot inject markup.
+   Constellation — the swarm made visible. Canvas, zero dependencies.
+   Nodes drift and link; the cursor draws live links to nearby nodes.
+   Relays render as glowing anchors. Static single frame under
+   prefers-reduced-motion; the page never depends on it for content.
    ========================================================================== */
 (function () {
-  var KIND_MODEL = 30401;
-  var DEFAULT_RELAYS = ['wss://relay.damus.io', 'wss://nos.lol', 'wss://relay.snort.social'];
+  var c = document.getElementById('swarm-canvas');
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext('2d');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, nodes = [], relays = [];
+  var mouse = { x: -1e4, y: -1e4 };
+
+  function resize() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var r = c.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height;
+    if (!W || !H) return;
+    c.width = W * dpr; c.height = H * dpr;
+    c.style.width = W + 'px'; c.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function seed() {
+    nodes = []; relays = [];
+    var n = Math.max(26, Math.min(85, Math.round(W * H / 17000)));
+    for (var i = 0; i < n; i++) nodes.push({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22,
+      r: Math.random() * 1.5 + .8, ember: Math.random() < .24
+    });
+    for (var j = 0; j < 3; j++) relays.push({
+      x: W * (.20 + .30 * j) + (Math.random() - .5) * 40,
+      y: H * (.30 + .18 * Math.sin(j * 2.1))
+    });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    var reach = Math.min(W, H) * .44;
+    nodes.forEach(function (n) {
+      relays.forEach(function (r) {
+        var d = Math.hypot(r.x - n.x, r.y - n.y);
+        if (d < reach) {
+          ctx.strokeStyle = 'rgba(232,134,45,' + ((1 - d / reach) * .13).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(r.x, r.y); ctx.stroke();
+        }
+      });
+    });
+    for (var i = 0; i < nodes.length; i++) {
+      for (var j = i + 1; j < nodes.length; j++) {
+        var a = nodes[i], b = nodes[j];
+        var dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        if (d2 < 12100) {
+          ctx.strokeStyle = 'rgba(233,228,214,' + ((1 - Math.sqrt(d2) / 110) * .06).toFixed(3) + ')';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach(function (n) {
+      var d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
+      if (d < 160) {
+        ctx.strokeStyle = 'rgba(232,134,45,' + ((1 - d / 160) * .38).toFixed(3) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+      }
+    });
+    relays.forEach(function (r) {
+      ctx.beginPath(); ctx.arc(r.x, r.y, 3.4, 0, 7); ctx.fillStyle = 'rgba(232,134,45,.95)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(r.x, r.y, 7, 0, 7); ctx.strokeStyle = 'rgba(212,175,55,.38)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+    nodes.forEach(function (n) {
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, 7);
+      ctx.fillStyle = n.ember ? 'rgba(232,134,45,.85)' : 'rgba(233,228,214,.32)';
+      ctx.fill();
+    });
+  }
+  function step() {
+    nodes.forEach(function (n) {
+      n.x += n.vx; n.y += n.vy;
+      if (n.x < -8) n.x = W + 8; if (n.x > W + 8) n.x = -8;
+      if (n.y < -8) n.y = H + 8; if (n.y > H + 8) n.y = -8;
+    });
+    draw();
+  }
+  var host = c.parentElement;
+  host.addEventListener('mousemove', function (e) {
+    var r = c.getBoundingClientRect();
+    mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  });
+  host.addEventListener('mouseleave', function () { mouse.x = -1e4; mouse.y = -1e4; });
+  window.addEventListener('resize', function () { resize(); seed(); if (reduce) draw(); });
+
+  resize(); seed();
+  if (reduce) { draw(); return; }
+  (function loop() { step(); requestAnimationFrame(loop); })();
+})();
+
+/* ==========================================================================
+   FAI catalog client — minimal NIP-01 over WebSocket, no dependencies.
+   Queries public relays, aggregates signed model listings (kind 30401),
+   feeds the live swarm stream (30401 + 2003) and the hero stats.
+   Renders with textContent/DOM only so untrusted content cannot inject markup.
+   ========================================================================== */
+(function () {
+  var KIND_ADDR = 30401, KIND_LIVE = 2003;
+  var DEFAULT_RELAYS = ['wss://nos.lol', 'wss://relay.snort.social', 'wss://relay.nostrface.co'];
   var events = new Map();
   var sockets = new Map();
+  var feedCount = 0;
 
   function $(id) { return document.getElementById(id); }
 
   function fmtBytes(n) {
-    if (!n) return 'size n/a';
+    if (!n) return '—';
     var units = ['B', 'KiB', 'MiB', 'GiB', 'TiB'];
     var i = 0, v = n;
     while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
@@ -474,11 +760,70 @@ npm run web     <span class="c"># static catalog UI</span></pre>
 
   function setStatus() {
     var el = $('relay-status');
-    var total = sockets.size;
-    var up = 0;
+    var total = sockets.size, up = 0;
     sockets.forEach(function (ws) { if (ws.readyState === 1) up++; });
     el.textContent = up ? 'connected (' + up + '/' + total + ' relays)' : 'querying relays…';
     el.className = up ? 'up' : '';
+    var r = $('stat-relays');
+    if (r) { r.textContent = up + '/' + total; flash(r); }
+    var lbl = $('live-label');
+    if (lbl) lbl.textContent = up ? 'streaming from ' + up + ' relays' : 'connecting to relays';
+  }
+
+  function flash(el) {
+    el.classList.remove('tick');
+    void el.offsetWidth;
+    el.classList.add('tick');
+    setTimeout(function () { el.classList.remove('tick'); }, 500);
+  }
+
+  function updateStats() {
+    var byRepo = new Map();
+    events.forEach(function (m) {
+      if (m.kind !== KIND_ADDR) return;
+      var key = (m.payload.name || m.id).toLowerCase();
+      var prev = byRepo.get(key);
+      if (!prev || prev.created_at < m.created_at) byRepo.set(key, m);
+    });
+    var bytes = 0;
+    byRepo.forEach(function (m) { bytes += (m.payload.size_bytes || 0); });
+    var a = $('stat-archives'); if (a) { a.textContent = String(byRepo.size); flash(a); }
+    var b = $('stat-bytes'); if (b) { b.textContent = fmtBytes(bytes); flash(b); }
+    var e = $('stat-events'); if (e) { e.textContent = String(events.size); flash(e); }
+  }
+
+  function feedRow(ev, payload) {
+    var feed = $('feed');
+    if (!feed) return;
+    var empty = feed.querySelector('.feed-empty');
+    if (empty) empty.remove();
+    var row = document.createElement('div');
+    row.className = 'feed-row fresh';
+
+    var t = document.createElement('span');
+    t.className = 't';
+    var d = new Date(ev.created_at * 1000);
+    t.textContent = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+
+    var k = document.createElement('span');
+    k.className = 'k';
+    k.textContent = ev.kind === KIND_ADDR ? 'listing' : 'announce';
+
+    var r = document.createElement('span');
+    r.className = 'r';
+    r.textContent = (payload && (payload.name || payload.repo)) || ('event ' + ev.id.slice(0, 10) + '…');
+
+    var s = document.createElement('span');
+    s.className = 's';
+    s.textContent = payload && payload.size_bytes ? fmtBytes(payload.size_bytes) : ('pub ' + ev.pubkey.slice(0, 8) + '…');
+
+    row.appendChild(t); row.appendChild(k); row.appendChild(r); row.appendChild(s);
+    feed.insertBefore(row, feed.firstChild);
+    while (feed.children.length > 12) feed.removeChild(feed.lastChild);
+    setTimeout(function () { row.classList.remove('fresh'); }, 3200);
+    feedCount++;
+    var fc = $('feed-count');
+    if (fc) fc.textContent = feedCount + ' events';
   }
 
   function openRelay(url) {
@@ -488,19 +833,24 @@ npm run web     <span class="c"># static catalog UI</span></pre>
 
     ws.onopen = function () {
       setStatus();
-      ws.send(JSON.stringify(['REQ', 'catalog', { kinds: [KIND_MODEL] }]));
+      /* separate subscriptions: the kind-2003 announce traffic is heavy and
+         would crowd the 30401 listings out of a single merged result set */
+      ws.send(JSON.stringify(['REQ', 'catalog', { kinds: [KIND_ADDR], limit: 500 }]));
+      ws.send(JSON.stringify(['REQ', 'livefeed', { kinds: [KIND_LIVE], limit: 30 }]));
     };
     ws.onmessage = function (raw) {
       var msg;
       try { msg = JSON.parse(raw.data); } catch (e) { return; }
       if (msg[0] === 'EVENT') {
         var ev = msg[2];
-        if (ev && ev.kind === KIND_MODEL) {
-          var payload = {};
-          try { payload = JSON.parse(ev.content); } catch (e) {}
-          events.set(ev.id, { payload: payload, id: ev.id, pubkey: ev.pubkey, created_at: ev.created_at });
-          render();
-        }
+        if (!ev || (ev.kind !== KIND_ADDR && ev.kind !== KIND_LIVE)) return;
+        if (events.has(ev.id)) return;
+        var payload = {};
+        try { payload = JSON.parse(ev.content); } catch (e) {}
+        events.set(ev.id, { payload: payload, id: ev.id, pubkey: ev.pubkey, created_at: ev.created_at, kind: ev.kind });
+        feedRow(ev, payload);
+        updateStats();
+        render();
       }
     };
     ws.onclose = function () {
@@ -513,6 +863,7 @@ npm run web     <span class="c"># static catalog UI</span></pre>
   function models() {
     var bySlug = new Map();
     events.forEach(function (m) {
+      if (m.kind !== KIND_ADDR) return;
       var key = (m.payload.name || m.id).toLowerCase();
       var prev = bySlug.get(key);
       if (!prev || prev.created_at < m.created_at) bySlug.set(key, m);
@@ -530,6 +881,8 @@ npm run web     <span class="c"># static catalog UI</span></pre>
   }
 
   function render() {
+    var grid = $('catalog-grid');
+    if (!grid) return;
     var q = ($('leaf-search').value || '').trim().toLowerCase();
     var list = models();
     if (q) {
@@ -542,14 +895,13 @@ npm run web     <span class="c"># static catalog UI</span></pre>
     }
     $('catalog-count').textContent = list.length + ' model' + (list.length === 1 ? '' : 's');
 
-    var grid = $('catalog-grid');
     grid.textContent = '';
     if (!list.length) {
       var empty = document.createElement('p');
       empty.className = 'catalog-empty fine';
       empty.textContent = events.size
         ? 'No models match your search.'
-        : 'No models yet — the catalog loads from public relays. Publish one: npm run seed --relay wss://<relay>';
+        : 'No models yet — the catalog loads from public relays. Publish one: npm run seed -- --relays wss://<relay>';
       grid.appendChild(empty);
       return;
     }
@@ -574,7 +926,7 @@ npm run web     <span class="c"># static catalog UI</span></pre>
       meta.className = 'meta';
       meta.appendChild(badge(p.license || 'unknown'));
       meta.appendChild(badge(fmtBytes(p.size_bytes)));
-      meta.appendChild(badge(p.magnet ? 'magnet' : 'needs seeders', p.magnet ? 'magnet' : 'need'));
+      meta.appendChild(badge(p.magnet ? 'magnet' : 'needs seeders', p.magnet ? 'magnet' : ''));
       card.appendChild(meta);
 
       var links = document.createElement('div');
@@ -619,8 +971,26 @@ npm run web     <span class="c"># static catalog UI</span></pre>
   });
 
   $('leaf-search').addEventListener('input', render);
-  for (var i = 0; i < DEFAULT_RELAYS.length; i++) openRelay(DEFAULT_RELAYS[i]);
   render();
+  updateStats();
+  for (var i = 0; i < DEFAULT_RELAYS.length; i++) openRelay(DEFAULT_RELAYS[i]);
+})();
+
+/* ==========================================================================
+   Konami egg — house style. Overlay dismisses on click or Esc.
+   ========================================================================== */
+(function () {
+  var egg = document.getElementById('konami');
+  if (!egg) return;
+  var SEQ = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var i = 0;
+  window.addEventListener('keydown', function (e) {
+    if (egg.classList.contains('on') && e.key === 'Escape') { egg.classList.remove('on'); egg.setAttribute('aria-hidden', 'true'); return; }
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === SEQ[i]) { i++; if (i === SEQ.length) { i = 0; egg.classList.add('on'); egg.setAttribute('aria-hidden', 'false'); } }
+    else { i = (k === SEQ[0]) ? 1 : 0; }
+  });
+  egg.addEventListener('click', function () { egg.classList.remove('on'); egg.setAttribute('aria-hidden', 'true'); });
 })();
 </script>
 </body>
