@@ -2,7 +2,7 @@
 const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 
 function polymod(values) {
-  const GEN = [0x3b6a57b2, 0x2650f2f3, 0x1ea1a264, 0x3d3ef268, 0x24b0f26a];
+  const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3]; // BIP-173
   let chk = 1;
   for (const v of values) {
     const top = chk >>> 25;
@@ -43,7 +43,7 @@ function convertBits(data, from, to, pad) {
 export function bech32Encode(hrp, data8) {
   const data = convertBits(data8, 8, 5, true);
   const values = [...hrpExpand(hrp), ...data];
-  const mod = polymod([...values, 0, 0, 0, 0, 0, 0]);
+  const mod = polymod([...values, 0, 0, 0, 0, 0, 0]) ^ 1; // bech32 constant
   const checksum = [];
   for (let i = 0; i < 6; i++) checksum.push((mod >> (5 * (5 - i))) & 31);
   return hrp + '1' + [...data, ...checksum].map((d) => CHARSET[d]).join('');
@@ -59,7 +59,7 @@ export function bech32Decode(str) {
     if (d === -1) return null;
     data.push(d);
   }
-  if (polymod([...hrpExpand(hrp), ...data]) !== 0) return null;
+  if (polymod([...hrpExpand(hrp), ...data]) !== 1) return null; // bech32: valid iff 1
   const conv = convertBits(data.slice(0, data.length - 6), 5, 8, false);
   if (!conv) return null;
   return { hrp, data: Buffer.from(conv) };
